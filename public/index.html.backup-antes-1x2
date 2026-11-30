@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DIEGO FOOTBALL</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#08111f;color:white;font-family:Arial}
+header{text-align:center;background:#101e33;padding:22px;border-bottom:2px solid #00e5a0}
+h1,h2{color:#00e5a0}
+main{max-width:900px;margin:auto;padding:12px}
+.card,.game{background:#14243a;padding:16px;border-radius:12px;margin:12px 0;border:1px solid #29435e}
+button{background:#00d69a;color:#06151b;padding:14px;border:0;border-radius:8px;font-weight:bold;width:100%;margin:7px 0}
+select{width:100%;padding:12px;background:#08111f;color:white;margin:8px 0}
+.teams{display:flex;justify-content:space-around;text-align:center;gap:10px}
+.team{flex:1;font-weight:bold}
+.team img{width:40px;height:40px;object-fit:contain;display:block;margin:auto}
+.market{padding:10px 0;border-bottom:1px solid #345;display:flex;justify-content:space-between;gap:8px;font-size:13px}
+.prob{color:#00e5a0}
+small{color:#a9bacd}
+footer{text-align:center;padding:25px;color:#a9bacd}
+</style>
+</head>
+<body>
+<header>
+<h1>⚽ DIEGO FOOTBALL</h1>
+<p>CENTRAL DE ANÁLISES E ESTATÍSTICAS</p>
+</header>
+<main>
+<div class="card">
+<h2>📊 PAINEL PRINCIPAL</h2>
+<p id="status">CONECTANDO...</p>
+</div>
+
+<div class="card">
+<h2>🔎 PROCURAR JOGOS</h2>
+<label for="dataJogo">📅 ESCOLHA A DATA DOS JOGOS</label>
+<input type="date" id="dataJogo">
+<button onclick="procurar()">🔄 GERAR / ATUALIZAR JOGOS</button>
+<select id="filtro" onchange="filtrar()">
+<option value="todos">Todos os campeonatos</option>
+<option>Brasileirão A</option>
+<option>Brasileirão B</option>
+<option>Premier League</option>
+<option>Championship</option>
+<option>La Liga</option>
+<option>Segunda Divisão Espanhola</option>
+<option>Italiano</option>
+<option>Italiano Série B</option>
+<option>Bundesliga</option>
+<option>Bundesliga 2</option>
+<option>Francês</option>
+<option>Francês Ligue 2</option>
+<option>Champions League</option>
+<option>Europa League</option>
+<option>Conference League</option>
+<option>Português</option>
+<option>Holandês</option>
+<option>Belga</option>
+<option>Escocês</option>
+<option>Turco</option>
+<option>Grego</option>
+<option>Argentino</option>
+<option>Mexicano</option>
+<option>MLS Estados Unidos</option>
+<option>Arábia Saudita</option>
+<option>Japonês</option>
+<option>Sul-Coreano</option>
+<option>Austrália</option>
+<option>Libertadores</option>
+<option>Sul-Americana</option>
+</select>
+<p id="resumo">Clique para procurar os jogos.</p>
+<div id="jogos"></div>
+</div>
+
+<div class="card">
+<h2>🎟️ MEU BILHETE</h2>
+<p id="contador">Nenhum mercado selecionado.</p>
+<div id="bilhete">Selecione os mercados nas grades.</div>
+<button onclick="copiar()">COPIAR BILHETE</button>
+<button onclick="limpar()">LIMPAR BILHETE</button>
+</div>
+</main>
+<footer>
+<strong>DESENVOLVIDO POR</strong><br>
+<span style="color:#00e5a0;font-size:17px">DIEGO SCRIPTS E SISTEMAS</span>
+<br><br>© 2026 - Todos os direitos reservados
+</footer>
+<script>
+let jogos=[],selecionados=[];
+document.addEventListener('DOMContentLoaded',()=>{
+ const campo=document.getElementById('dataJogo');
+ const agora=new Date();
+ const local=new Date(agora.getTime()-agora.getTimezoneOffset()*60000);
+ campo.value=local.toISOString().slice(0,10);
+});
+const mercados=[
+'Vitória mandante','Empate','Vitória visitante',
+'Mais de 0.5 gols','Mais de 1.5 gols','Mais de 2.5 gols',
+'Ambas marcam','Gol no primeiro tempo',
+'Mais de 1.5 cartões','Mais de 2.5 cartões',
+'Mais de 3.5 cartões','Mais de 4.5 cartões',
+'Cartões no primeiro tempo',
+'Mais de 4.5 escanteios','Mais de 5.5 escanteios',
+'Mais de 7.5 escanteios','Mais de 8.5 escanteios',
+'Mais de 9.5 escanteios','Escanteios no primeiro tempo'
+];
+const safe=s=>String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+async function procurar(){
+ document.getElementById('jogos').innerHTML='Buscando partidas...';
+ try{
+ const escolhido=document.getElementById('dataJogo').value;
+ if(!escolhido) throw Error('Escolha uma data primeiro.');
+ const data=escolhido.replace(/-/g,'');
+ const r=await fetch('/api/jogos?data='+data+'&atualizar='+Date.now(), {cache:'no-store'});
+ const j=await r.json();
+ if(!r.ok)throw Error(j.erro||'Erro ao consultar');
+ jogos=j.jogos||[];
+ filtrar();
+ }catch(e){
+ document.getElementById('jogos').textContent='Erro: '+e.message;
+ }
+}
+function formatarDataHora(valor){
+  if(!valor) return {data:'Não informada',hora:'Não informado'};
+  const d = new Date(valor);
+  if(isNaN(d.getTime())) return {data:'Não informada',hora:'Não informado'};
+  const opcoes = {timeZone:'America/Sao_Paulo'};
+  return {
+    data:d.toLocaleDateString('pt-BR',{...opcoes,day:'2-digit',month:'2-digit',year:'numeric'}),
+    hora:d.toLocaleTimeString('pt-BR',{...opcoes,hour:'2-digit',minute:'2-digit'})
+  };
+}
+
+
+function calcularProbabilidade(j,m){
+  const ler = v => {
+    const letras = String(v || '').toUpperCase().match(/[WDL]/g) || [];
+    if(letras.length < 3) return null;
+    return letras.slice(-5).reduce((s,x)=>s+(x==='W'?3:x==='D'?1:0),0)/letras.slice(-5).length;
+  };
+
+  const c = ler(j.mandante.form);
+  const f = ler(j.visitante.form);
+
+  if(c===null || f===null) return 'Sem dados suficientes';
+
+  const diferenca = Math.max(-1,Math.min(1,(c-f)/3));
+  let casa = 36 + diferenca*20;
+  let fora = 36 - diferenca*20;
+  let empate = 28;
+
+  const total = casa+fora+empate;
+  const pct = {
+    'Vitória mandante': casa,
+    'Empate': empate,
+    'Vitória visitante': fora
+  };
+
+  if(pct[m]===undefined) return 'Sem estatísticas';
+  return 'Estimativa: '+Math.round(pct[m]/total*100)+'%';
+}
+
+function filtrar(){
+ const f=document.getElementById('filtro').value;
+ const lista=f==='todos'?jogos:jogos.filter(j=>j.campeonato===f);
+ document.getElementById('resumo').textContent=lista.length+' jogos encontrados';
+ document.getElementById('jogos').innerHTML=lista.map((j,i)=>`
+ <div class="game">
+ <small>GRADE ${i+1} • ${safe(j.campeonato)}</small>
+ <div class="teams">
+ <div class="team"><img src="${safe(j.mandante.escudo)}">${safe(j.mandante.nome)}</div>
+ <b>VS</b>
+ <div class="team"><img src="${safe(j.visitante.escudo)}">${safe(j.visitante.nome)}</div>
+ </div>
+ <div class="card" style="padding:12px;margin:12px 0;background:#0b1929">
+ <p>📅 <b>DATA:</b> ${formatarDataHora(j.data).data}</p>
+ <p>🕒 <b>HORÁRIO DE BRASÍLIA:</b> ${formatarDataHora(j.data).hora}</p>
+ <p>🏟️ <b>ESTÁDIO:</b> ${safe(j.estadio)}</p>
+ <p>👨‍⚖️ <b>ÁRBITRO:</b> ${safe(j.arbitro || 'Não informado pela fonte')}</p>
+ <p>📌 <b>SITUAÇÃO:</b> ${safe(j.status)}</p>
+ </div>
+ <h3>📊 POSSIBILIDADES DA PARTIDA</h3>
+ ${mercados.map(m=>`<div class="market">
+ <label><input type="checkbox" ${selecionados.some(x=>x.id===j.id&&x.m===m)?'checked':''} onchange="marcar('${safe(j.id)}','${safe(m)}',this.checked)">
+ ${safe(m)}</label><span class="prob">${calcularProbabilidade(j,m)}</span>
+ </div>`).join('')}
+ <small>Probabilidades indisponíveis até obter estatísticas suficientes.</small>
+ </div>`).join('')||'Nenhum jogo encontrado nesta competição.';
+}
+function marcar(id,m,ativo){
+ if(ativo){
+ if(!selecionados.some(x=>x.id===id&&x.m===m))selecionados.push({id,m});
+ }else selecionados=selecionados.filter(x=>!(x.id===id&&x.m===m));
+ atualizar();
+}
+function atualizar(){
+ const linhas=selecionados.map(x=>{
+ const j=jogos.find(j=>j.id===x.id);
+ return j?j.mandante.nome+' x '+j.visitante.nome+' — '+x.m:null;
+ }).filter(Boolean);
+ document.getElementById('contador').textContent=linhas.length+' mercados selecionados';
+ document.getElementById('bilhete').textContent=linhas.join('\n')||'Selecione os mercados nas grades.';
+}
+function limpar(){selecionados=[];atualizar();filtrar()}
+function copiar(){
+ navigator.clipboard.writeText(document.getElementById('bilhete').textContent)
+ .then(()=>alert('Bilhete copiado!')).catch(()=>alert('Falha ao copiar.'));
+}
+fetch('/api/status').then(r=>r.json()).then(d=>{
+ document.getElementById('status').textContent='● '+d.status.toUpperCase();
+}).catch(()=>document.getElementById('status').textContent='● OFFLINE');
+</script>
+</body>
+</html>

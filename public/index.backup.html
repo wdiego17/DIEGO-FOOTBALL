@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DIEGO FOOTBALL</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#08111f;color:white;font-family:Arial}
+header{background:#101e33;padding:22px;text-align:center;border-bottom:2px solid #00d69a}
+header h1{margin:0;color:#00e5a0}
+header p{color:#9aabc1;font-size:12px}
+main{padding:18px;max-width:900px;margin:auto}
+.card{background:#14243a;border:1px solid #263b55;padding:17px;border-radius:13px;margin:14px 0}
+h2{font-size:17px;color:#00e5a0}
+.item{padding:13px;border-bottom:1px solid #34445a}
+button{background:#00d69a;color:#06151b;border:0;padding:12px 17px;border-radius:8px;font-weight:bold}
+small{color:#9aabc1}
+</style>
+</head>
+<body>
+<header>
+<h1>DIEGO FOOTBALL</h1>
+<p>CENTRAL DE ANÁLISES E ESTATÍSTICAS</p>
+</header>
+<main>
+<div class="card">
+<h2>⚽ PAINEL PRINCIPAL</h2>
+<p id="status">Conectando...</p>
+<small>Motor de análise estatística</small>
+</div>
+<div class="card">
+<h2>📅 JOGOS DO DIA</h2>
+<div id="jogos">Preparando integração de partidas...</div>
+</div>
+<div class="card">
+<h2>📊 MERCADOS DE ANÁLISE</h2>
+<div class="item">Ambas as equipes marcam</div>
+<div class="item">Mais de 0.5 gol no primeiro tempo</div>
+<div class="item">Mais de 1.5 gols no primeiro tempo</div>
+<div class="item">Mais de 0.5 gol no tempo regular</div>
+<div class="item">Mais de 1.5 gols no tempo regular</div>
+<div class="item">Mais de 2.5 gols no tempo regular</div>
+</div>
+<div class="card">
+<h2>🟨 ANÁLISE DE CARTÕES</h2>
+<div class="item">Mais de 1.5 cartões</div>
+<div class="item">Mais de 2.5 cartões</div>
+<div class="item">Mais de 3.5 cartões</div>
+<div class="item">Mais de 4.5 cartões</div>
+<div class="item">Cartões por equipe</div>
+<div class="item">Cartões no primeiro tempo</div>
+</div>
+
+<div class="card">
+<h2>🚩 ANÁLISE DE ESCANTEIOS</h2>
+<div class="item">Mais de 4.5 escanteios</div>
+<div class="item">Mais de 5.5 escanteios</div>
+<div class="item">Mais de 7.5 escanteios</div>
+<div class="item">Mais de 8.5 escanteios</div>
+<div class="item">Mais de 9.5 escanteios</div>
+<div class="item">Escanteios por equipe</div>
+<div class="item">Escanteios no primeiro tempo</div>
+</div>
+
+<div class="card">
+<h2>🧠 MOTOR DE PROBABILIDADES</h2>
+<p>Estatísticas, médias, desempenho e probabilidades serão integrados nesta área.</p>
+<small>Não existem previsões reais enquanto não houver dados conectados.</small>
+</div>
+</main>
+<script>
+fetch('/api/status')
+.then(r=>r.json())
+.then(d=>document.getElementById('status').textContent='● '+d.status.toUpperCase())
+.catch(()=>document.getElementById('status').textContent='Offline');
+</script>
+</body>
+</html>

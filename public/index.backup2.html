@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DIEGO FOOTBALL</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#08111f;color:white;font-family:Arial,sans-serif}
+header{text-align:center;padding:25px 12px;background:#101e33;border-bottom:2px solid #00e5a0}
+header h1{color:#00e5a0;margin:0;font-size:27px}
+header p{color:#a9bacd;font-size:12px}
+main{max-width:900px;margin:auto;padding:15px}
+.card{background:#14243a;border:1px solid #29435e;padding:16px;border-radius:13px;margin:15px 0}
+h2{font-size:17px;color:#00e5a0}
+.item{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:13px 5px;border-bottom:1px solid #34445a;font-size:14px}
+.prob{background:#203d42;color:#00e5a0;padding:7px 10px;border-radius:7px;font-weight:bold;white-space:nowrap}
+small{color:#9aabc1}
+.status{color:#00e5a0}
+footer{text-align:center;padding:25px;color:#9aabc1;font-size:13px}
+input{width:100%;padding:12px;margin:7px 0;background:#08111f;border:1px solid #345;color:white;border-radius:7px}
+button{background:#00d69a;color:#06151b;border:0;padding:12px;border-radius:8px;font-weight:bold}
+</style>
+</head>
+<body>
+<header>
+<h1>⚽ DIEGO FOOTBALL</h1>
+<p>CENTRAL DE ANÁLISES E ESTATÍSTICAS</p>
+</header>
+<main>
+<div class="card">
+<h2>📊 PAINEL PRINCIPAL</h2>
+<p id="status" class="status">Conectando ao servidor...</p>
+<small>Motor de análise estatística</small>
+</div>
+
+<div class="card">
+<h2>📅 JOGOS DO DIA</h2>
+<div id="jogos">Aguardando integração de partidas.</div>
+</div>
+
+<div class="card">
+<h2>⚽ ANÁLISE DE GOLS</h2>
+<div class="item">Ambas as equipes marcam <span class="prob">--%</span></div>
+<div class="item">Mais de 0.5 gol no primeiro tempo <span class="prob">--%</span></div>
+<div class="item">Mais de 1.5 gols no primeiro tempo <span class="prob">--%</span></div>
+<div class="item">Mais de 0.5 gol no tempo regular <span class="prob">--%</span></div>
+<div class="item">Mais de 1.5 gols no tempo regular <span class="prob">--%</span></div>
+<div class="item">Mais de 2.5 gols no tempo regular <span class="prob">--%</span></div>
+</div>
+
+<div class="card">
+<h2>🟨 ANÁLISE DE CARTÕES</h2>
+<div class="item">Mais de 1.5 cartões <span class="prob">--%</span></div>
+<div class="item">Mais de 2.5 cartões <span class="prob">--%</span></div>
+<div class="item">Mais de 3.5 cartões <span class="prob">--%</span></div>
+<div class="item">Mais de 4.5 cartões <span class="prob">--%</span></div>
+<div class="item">Cartões por equipe <span class="prob">--%</span></div>
+<div class="item">Cartões no primeiro tempo <span class="prob">--%</span></div>
+</div>
+
+<div class="card">
+<h2>🚩 ANÁLISE DE ESCANTEIOS</h2>
+<div class="item">Mais de 4.5 escanteios <span class="prob">--%</span></div>
+<div class="item">Mais de 5.5 escanteios <span class="prob">--%</span></div>
+<div class="item">Mais de 7.5 escanteios <span class="prob">--%</span></div>
+<div class="item">Mais de 8.5 escanteios <span class="prob">--%</span></div>
+<div class="item">Mais de 9.5 escanteios <span class="prob">--%</span></div>
+<div class="item">Escanteios por equipe <span class="prob">--%</span></div>
+<div class="item">Escanteios no primeiro tempo <span class="prob">--%</span></div>
+</div>
+
+<div class="card">
+<h2>🧠 MOTOR DE PROBABILIDADES</h2>
+<p>As probabilidades serão calculadas com base nos dados dos jogos, médias, desempenho recente e estatísticas das equipes.</p>
+<p class="status">Sistema preparado para integração estatística.</p>
+<small>Percentuais indisponíveis enquanto não houver dados suficientes. Probabilidades não representam garantia de resultado.</small>
+</div>
+</main>
+
+<footer>
+<strong>DESENVOLVIDO POR</strong><br>
+<span style="color:#00e5a0;font-size:17px">DIEGO SCRIPTS E SISTEMAS</span>
+<br><br>© 2026 - Todos os direitos reservados
+</footer>
+
+<script>
+fetch('/api/status')
+.then(r=>r.json())
+.then(d=>{
+document.getElementById('status').textContent='● '+d.status.toUpperCase();
+})
+.catch(()=>{
+document.getElementById('status').textContent='● OFFLINE';
+});
+</script>
+</body>
+</html>
